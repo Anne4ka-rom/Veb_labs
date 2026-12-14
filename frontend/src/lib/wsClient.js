@@ -14,7 +14,6 @@ export function connectWs(onEvent) {
         const delay = Math.min(1000 * 2 ** attempt++, 15000);
         timer = setTimeout(async () => {
             try {
-                // Общий HTTP-клиент обновляет истёкший accessToken через /auth/refresh.
                 const user = await firstValueFrom(api.get('/auth/me'));
                 if (!closed && user.role === 'ADMIN') open();
             } catch {
