@@ -33,10 +33,9 @@ public class JwtFilter implements ContainerRequestFilter {
     public void filter(ContainerRequestContext requestContext) throws IOException {
         String path = requestContext.getUriInfo().getPath();
         if (path.startsWith("auth/") || path.startsWith("/auth/")) {
-            return; // /auth/* сами разбирают свои cookie (login, register, refresh, me, logout)
+            return;
         }
 
-        // Токен берём из HttpOnly-cookie, а не из заголовка Authorization
         Cookie cookie = requestContext.getCookies().get(ACCESS_COOKIE);
         if (cookie == null || cookie.getValue() == null || cookie.getValue().isBlank()) {
             unauthorized(requestContext);
