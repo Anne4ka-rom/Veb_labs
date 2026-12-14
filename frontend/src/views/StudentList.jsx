@@ -1,5 +1,6 @@
 'use client';
 
+import Pagination from '../components/Pagination';
 import React, { useState, useEffect, useContext, useRef, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
@@ -152,9 +153,6 @@ export default function StudentList({ initialData = null }) {
         }
     };
 
-    const pageNumbers = [];
-    for (let p = Math.max(1, page - 2); p <= Math.min(totalPages, page + 2); p++) pageNumbers.push(p);
-
     return (
         <div className="w-full">
             <div className="flex flex-wrap justify-between items-center mb-5 gap-4">
@@ -306,20 +304,7 @@ export default function StudentList({ initialData = null }) {
                             </div>
                         </div>
 
-                        <div className={`flex items-center justify-center flex-wrap gap-2 mt-6 ${total === 0 ? 'invisible' : ''}`}>
-                            <button disabled={page === 1} onClick={() => setPage(page - 1)} className="min-w-[2.5rem] px-3 py-2 border border-blue-200 bg-white text-blue-900 rounded-md text-base hover:bg-blue-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-sm">←</button>
-                            {pageNumbers.map(p => (
-                                <button
-                                    key={p}
-                                    onClick={() => setPage(p)}
-                                    className={`min-w-[2.5rem] px-3 py-2 border border-blue-200 rounded-md text-base transition-colors shadow-sm ${p === page ? 'bg-blue-900 text-white font-bold' : 'bg-white text-blue-900 hover:bg-blue-50'}`}
-                                >
-                                    {p}
-                                </button>
-                            ))}
-                            <button disabled={page >= totalPages} onClick={() => setPage(page + 1)} className="min-w-[2.5rem] px-3 py-2 border border-blue-200 bg-white text-blue-900 rounded-md text-base hover:bg-blue-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-sm">→</button>
-                            <span className="ml-3 text-base text-gray-500 font-medium">Всего: {total}</span>
-                        </div>
+                        <Pagination page={page} totalPages={totalPages} total={total} onPageChange={setPage} />
                     </>
                 ) : null}
             </div>

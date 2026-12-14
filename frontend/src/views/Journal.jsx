@@ -1,26 +1,32 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import Pagination from '../components/Pagination';
+import { JOURNAL_PAGE_SIZE } from '../lib/journal';
 import Link from 'next/link';
 import { getJournal } from '../lib/rtApi';
 
 // Журнал действий администраторов. Данные — из Java-СУБД, live-обновление — через WS (AppShell).
 export default function Journal({ initialData }) {
-    const [data, setData] = useState(initialData || { content: [], total: 0, page: 0, size: 20 });
+    const [data, setData] = useState(initialData || { content: [], total: 0 });
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
 
-    const load = async (page = 0) => {
+    const currentPage = useRef(1);
+    const requestId = useRef(0);
+
+    const load = async (page = currentPage.current) => {
+        currentPage.current = page;
+        const id = ++requestId.current;
         setLoading(true);
         setError('');
         try {
-            const res = await getJournal({ page, size: 20 });
-            if (res && res.content) setData(res);
-            else setData({ content: [], total: 0, page: 0, size: 20 });
+            const result = await getJournal({ page: page - 1 });
+            if (id === requestId.current) setData(result);
         } catch (e) {
-            setError(e.message);
+            if (id === requestId.current) setError(e.message);
         } finally {
-            setLoading(false);
+            if (id === requestId.current) setLoading(false);
         }
     };
 
@@ -69,13 +75,13 @@ export default function Journal({ initialData }) {
                 )}
             </div>
 
-            {data.total > data.size && (
-                <nav className="flex justify-center gap-6 mt-5">
-                    <button disabled={loading || !data.page} onClick={() => load(data.page - 1)}>Назад</button>
-                    <span>{data.page + 1} / {Math.ceil(data.total / data.size)}</span>
-                    <button disabled={loading || (data.page + 1) * data.size >= data.total} onClick={() => load(data.page + 1)}>Далее</button>
-                </nav>
-            )}
+            <Pagination
+                page={currentPage.current}
+                totalPages={Math.max(1, Math.ceil(data.total / JOURNAL_PAGE_SIZE))}
+                total={data.total}
+                onPageChange={load}
+                disabled={loading}
+            />
             <div className="mt-8 flex justify-center">
                 <Link href="/" className="bg-white text-blue-900 border-2 border-blue-900 px-6 py-2.5 rounded-md text-base font-semibold hover:bg-blue-50 transition-colors shadow-sm">
                     Назад к студентам

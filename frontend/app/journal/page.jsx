@@ -1,3 +1,4 @@
+import { JOURNAL_PAGE_SIZE } from '../../src/lib/journal';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import Journal from '../../src/views/Journal';
@@ -18,10 +19,10 @@ async function getMe() {
     } catch { return null; }
 }
 
-async function getJournal(page = 0, size = 20) {
+async function getJournal() {
     const cookieHeader = cookies().toString();
     try {
-        const res = await fetch(`${process.env.NODE_SERVICE_URL || 'http://node-service:3001'}/api/journal?page=${page}&size=${size}`, {
+        const res = await fetch(`${process.env.NODE_SERVICE_URL || 'http://node-service:3001'}/api/journal?page=0&size=${JOURNAL_PAGE_SIZE}`, {
             headers: cookieHeader ? { Cookie: cookieHeader } : {},
             cache: 'no-store',
         });
@@ -38,6 +39,6 @@ export default async function Page() {
         redirect('/');
     }
 
-    const initial = await getJournal(0, 20);
+    const initial = await getJournal();
     return <Journal initialData={initial} />;
 }

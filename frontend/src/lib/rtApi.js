@@ -1,5 +1,7 @@
 'use client';
 
+import { JOURNAL_PAGE_SIZE } from './journal';
+
 export async function exportCsv() {
     const res = await fetch('/rt/api/students/export', { cache: 'no-store' });
     if (!res.ok) throw new Error('Ошибка экспорта CSV');
@@ -29,8 +31,8 @@ export async function importCsv(file) {
     return res.json();
 }
 
-export async function getJournal({ page = 0, size = 20, isu, action } = {}) {
-    const qs = new URLSearchParams({ page: String(page), size: String(size) });
+export async function getJournal({ page = 0, isu, action } = {}) {
+    const qs = new URLSearchParams({ page: String(page), size: String(JOURNAL_PAGE_SIZE) });
     if (isu) qs.set('isu', isu);
     if (action) qs.set('action', action);
 
