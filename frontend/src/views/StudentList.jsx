@@ -58,7 +58,6 @@ export default function StudentList({ initialData = null }) {
         queryRef.current.next(query);
     }, [query]);
 
-    // Перезапрос по событию из AppShell (единый WebSocket)
     useEffect(() => {
         const handler = () => queryRef.current.next(queryRef.current.value);
         window.addEventListener('student-event', handler);

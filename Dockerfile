@@ -20,7 +20,6 @@ RUN cat > /opt/jboss/wildfly/modules/system/layers/base/org/postgresql/main/modu
 </module>
 MODULE
 
-# setup script -> копируем сразу с владельцем jboss и правами на исполнение
 COPY --chown=jboss:jboss --chmod=755 setup-wildfly.sh /usr/local/bin/setup-wildfly.sh
 
 EXPOSE 8080

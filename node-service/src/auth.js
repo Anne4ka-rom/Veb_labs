@@ -9,7 +9,6 @@ export function java(req, path, body) {
     });
 }
 
-// Java проверяет подпись, срок действия и текущую роль в базе.
 export async function adminStatus(req) {
     if (!req.headers.cookie) return 401;
     const response = await java(req, '/auth/me');

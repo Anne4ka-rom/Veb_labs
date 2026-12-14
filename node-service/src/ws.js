@@ -14,8 +14,6 @@ function send(socket, opcode, data = Buffer.alloc(0)) {
     socket.write(Buffer.concat([Buffer.from(header), data]));
 }
 
-// Клиенты только получают уведомления. Из входящих сообщений разрешены
-// управляющие кадры и короткая команда ping. TCP может разбить или склеить кадры.
 function reader(socket, client) {
     let pending = Buffer.alloc(0);
     return chunk => {

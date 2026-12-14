@@ -6,7 +6,6 @@ import { JOURNAL_PAGE_SIZE } from '../lib/journal';
 import Link from 'next/link';
 import { getJournal } from '../lib/rtApi';
 
-// Журнал действий администраторов. Данные — из Java-СУБД, live-обновление — через WS (AppShell).
 export default function Journal({ initialData }) {
     const [data, setData] = useState(initialData || { content: [], total: 0 });
     const [loading, setLoading] = useState(false);

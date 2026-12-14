@@ -1,8 +1,6 @@
 #!/bin/sh
 set -e
 
-# WildFly в offline-режиме (embed-server) не требует живой БД.
-# Небольшая пауза на всякий случай, если контейнер стартует раньше db.
 sleep 5
 
 CLI_FILE=/tmp/wildfly-setup.cli

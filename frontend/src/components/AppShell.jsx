@@ -7,8 +7,6 @@ import { AuthContext } from '../context/AuthContext';
 import { connectWs } from '../lib/wsClient';
 import RealtimeToast from './RealtimeToast';
 
-// Единственная точка подписки на WebSocket в приложении.
-// Все авторизованные админы (и автор изменения, и остальные) получают тост.
 export default function AppShell({ children }) {
     const { user, logout, isAdmin } = useContext(AuthContext);
     const pathname = usePathname();

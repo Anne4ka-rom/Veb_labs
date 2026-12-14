@@ -3,7 +3,6 @@
 import { firstValueFrom } from 'rxjs';
 import { api } from '../services/api';
 
-// Браузер отвечает на управляющие ping сервера автоматически.
 export function connectWs(onEvent) {
     let closed = false;
     let socket;

@@ -5,7 +5,6 @@ import React, { useState, useEffect, useContext } from 'react';
 import { useRouter } from 'next/navigation';
 import { api } from '../services/api';
 import { firstValueFrom } from 'rxjs';
-import { AuthContext } from '../context/AuthContext';
 
 export default function StudentDetail({ isu, initialStudent = null }) {
     const router = useRouter();

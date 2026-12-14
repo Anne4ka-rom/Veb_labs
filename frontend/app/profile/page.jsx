@@ -1,7 +1,7 @@
-import Profile from '../../src/views/Profile'; // импортируем клиентский компонент профиля - здесь он выступает как страница
+import Profile from '../../src/views/Profile';
 
-export const metadata = { title: 'Профиль — Университет ITMO' }; // экспортируем метаданные страницы - next вставит их в <title> вкладки браузера
+export const metadata = { title: 'Профиль — Университет ITMO' };
 
-export default function Page() { // экспортируем серверный компонент страницы по умолчанию - он выполняется на сервере next
-    return <Profile />; // рендерим компонент профиля без пропсов: данные пользователя компонент берёт сам из AuthContext
+export default function Page() {
+    return <Profile />;
 }

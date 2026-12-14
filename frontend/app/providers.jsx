@@ -1,9 +1,9 @@
-'use client'; // директива: это клиентский компонент - контекст с хуками работает только в браузере, серверный провайдер был бы бессмысленным
+'use client';
 
-import { AuthProvider } from '../src/context/AuthContext'; // импортируем провайдер авторизации из контекста - там внутри лежит вся логика сессии
+import { AuthProvider } from '../src/context/AuthContext';
 
-export function Providers({ children }) { // экспортируем компонент-обёртку провайдеров: единая точка, куда вкладываются все контексты приложения
-    return ( // возвращаем разметку
+export function Providers({ children }) {
+    return (
         <AuthProvider>
             {children}
         </AuthProvider>

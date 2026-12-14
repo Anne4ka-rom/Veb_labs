@@ -24,6 +24,5 @@ export default async function Page({ params }) {
     const me = await getMe();
     if (!me || (me.role !== 'ADMIN' && me.role !== 'ROLE_ADMIN')) redirect('/');
 
-    // params.isu — строка, потому что сегмент [isu] не catch-all
     return <StudentForm isu={params.isu} />;
 }

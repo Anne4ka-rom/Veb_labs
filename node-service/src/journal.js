@@ -10,7 +10,6 @@ export function journalEntry(event) {
     return { id, ts, action, label, studentIsu, studentName, actorIsu, actorRole };
 }
 
-// Источник журнала — сохранённые события Java, включая время простоя Node.
 export async function journal(req, params) {
     const query = new URLSearchParams();
     for (const key of ['page', 'size', 'isu', 'action']) {
