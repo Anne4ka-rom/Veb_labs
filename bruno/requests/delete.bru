@@ -1,0 +1,15 @@
+meta {
+  name: Delete student
+  type: http
+  seq: 6
+}
+
+delete {
+  url: {{baseUrl}}/requests/222222
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

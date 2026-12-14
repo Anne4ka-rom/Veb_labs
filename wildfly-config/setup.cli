@@ -1,0 +1,9 @@
+embed-server --std-out=echo
+
+module add --name=org.postgresql --resources=/opt/jboss/wildfly/standalone/deployments/postgresql-42.6.0.jar --dependencies=javax.api,javax.transaction.api
+
+/subsystem=datasources/jdbc-driver=postgresql:add(driver-name=postgresql,driver-module-name=org.postgresql,driver-class-name=org.postgresql.Driver)
+
+data-source add --name=StudentDS --jndi-name=java:jboss/datasources/StudentDS --driver-name=postgresql --connection-url=jdbc:postgresql://db:5432/students --user-name=students --password=students
+
+stop-embedded-server

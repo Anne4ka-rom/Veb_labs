@@ -1,0 +1,29 @@
+meta {
+  name: Update student (PUT)
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/requests/222222
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "isu": "222222",
+    "name": "Иванов Иван Иванович",
+    "num_group": "A3102",
+    "apart": "2",
+    "build": "3",
+    "room": "216",
+    "moveInDate": "2024-09-02",
+    "foreignStudent": true,
+    "notes": "Обновлён"
+  }
+}

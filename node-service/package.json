@@ -1,0 +1,9 @@
+{
+  "name": "student-node-service",
+  "version": "1.0.0",
+  "description": "Real-time service: WS notifications, journal proxy, CSV import/export",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": { "start": "node src/server.js" },
+  "engines": { "node": ">=18" }
+}

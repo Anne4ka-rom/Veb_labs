@@ -1,0 +1,54 @@
+@import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+    --font-serif: "Merriweather", serif;
+}
+
+@layer base {
+    html {
+        font-size: 17px;
+    }
+    body {
+        @apply font-serif text-gray-900 antialiased;
+        background-color: #f0f8ff;
+        position: relative;
+        overflow-x: hidden;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+
+    body::before {
+        content: "";
+        position: fixed;
+        top: 0; left: 0; width: 100vw; height: 100vh;
+        pointer-events: none;
+        z-index: -1;
+        background-image:
+                radial-gradient(circle at 15% 15%, #b3d9ff 2px, transparent 3px),
+                radial-gradient(circle at 85% 40%, #b3d9ff 1.5px, transparent 2.5px),
+                radial-gradient(circle at 50% 70%, #b3d9ff 2px, transparent 3px),
+                radial-gradient(circle at 25% 85%, #b3d9ff 1px, transparent 2px),
+                radial-gradient(circle at 75% 10%, #b3d9ff 2.5px, transparent 3.5px);
+        background-size: 80px 80px, 120px 120px, 100px 100px, 60px 60px, 150px 150px;
+        animation: snow 15s linear infinite;
+    }
+
+    @keyframes snow {
+        0% { background-position: 0 0, 0 0, 0 0, 0 0, 0 0; }
+        100% { background-position: 100px 100px, -100px 100px, 150px 150px, -50px 50px, 200px 200px; }
+    }
+
+    input, textarea, button { @apply font-serif; }
+    a { @apply cursor-pointer; }
+    button { @apply cursor-pointer; }
+}
+
+@keyframes slide-in {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+.animate-slide-in {
+    animation: slide-in 0.3s ease-out forwards;
+}

@@ -1,0 +1,29 @@
+meta {
+  name: Create student
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/requests
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "isu": "222222",
+    "name": "Иванов Иван",
+    "num_group": "A3101",
+    "apart": "2",
+    "build": "3",
+    "room": "215",
+    "moveInDate": "2024-09-01",
+    "foreignStudent": false,
+    "notes": "Тестовый студент"
+  }
+}

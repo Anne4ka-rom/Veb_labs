@@ -1,0 +1,54 @@
+services:
+  db:
+    build: ./src/main/resources/db
+    environment:
+      POSTGRES_DB: students
+      POSTGRES_USER: students
+      POSTGRES_PASSWORD: students
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U students -d students" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  java-service:
+    build: .
+    environment:
+      NODE_URL: http://node-service:3001
+      INTERNAL_SECRET: super-internal-secret-change-me
+      JWT_SECRET: mySuperSecretKeyForJwtTokenGenerationMustBeLongEnough123456
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: on-failure
+
+  node-service:
+    build: ./node-service
+    environment:
+      PORT: 3001
+      JWT_SECRET: mySuperSecretKeyForJwtTokenGenerationMustBeLongEnough123456
+      INTERNAL_SECRET: super-internal-secret-change-me
+      JAVA_URL: http://java-service:8080/student-backend/api
+    depends_on:
+      - java-service
+
+  frontend:
+    build: ./frontend
+    environment:
+      INTERNAL_API_URL: http://java-service:8080/student-backend/api
+      NODE_SERVICE_URL: http://node-service:3001
+
+  nginx:
+    build: ./nginx
+    ports:
+      - "80:80"
+    depends_on:
+      - frontend
+      - java-service
+      - node-service
+    restart: on-failure
+
+volumes:
+  pgdata:

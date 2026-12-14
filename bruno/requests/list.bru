@@ -1,0 +1,28 @@
+meta {
+  name: List students
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/requests?page=0&size=20&sort=isu&order=asc
+  body: none
+  auth: bearer
+}
+
+params:query {
+  name:
+  num_group:
+  isu:
+  room:
+  apart:
+  build:
+  sort: isu
+  order: asc
+  page: 0
+  size: 20
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
