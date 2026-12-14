@@ -46,7 +46,7 @@ const refreshSession = () => {
     if (!refresh$) {
         refresh$ = fetchRaw('POST', '/auth/refresh').pipe(
             map(res => {
-                if (!res.ok) throw new Error('refresh failed');
+                if (!res.ok) throw new Error('Не удалось обновить сеанс');
                 return true;
             }),
             finalize(() => { refresh$ = null; }),

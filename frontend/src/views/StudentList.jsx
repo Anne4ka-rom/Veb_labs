@@ -15,7 +15,7 @@ const EMPTY_FILTERS = { name: '', isu: '', num_group: '', room: '', apart: '', f
 const COLUMNS = [
     { key: 'name', label: 'ФИО' },
     { key: 'num_group', label: 'Группа' },
-    { key: 'isu', label: 'ИСУ ID' },
+    { key: 'isu', label: 'ИСУ' },
     { key: 'apart', label: 'Общежитие' },
     { key: 'room', label: 'Комната' }
 ];
@@ -200,7 +200,7 @@ export default function StudentList({ initialData = null }) {
                         <div className="font-bold text-lg mb-3 text-blue-900">Фильтры</div>
                         <div className="flex flex-col gap-3">
                             <div className="flex flex-col gap-1">
-                                <label htmlFor="isu" className="text-sm font-semibold">ИСУ ID</label>
+                                <label htmlFor="isu" className="text-sm font-semibold">ИСУ</label>
                                 <input type="text" id="isu" placeholder="6 цифр" maxLength="6" value={filters.isu} onChange={change} className="w-full px-3 py-2 border border-blue-200 rounded-md text-base focus:outline-none focus:ring-1 focus:ring-blue-900" />
                             </div>
                             <div className="flex flex-col gap-1">

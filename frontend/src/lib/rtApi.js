@@ -2,8 +2,16 @@
 
 import { JOURNAL_PAGE_SIZE } from './journal';
 
+async function request(path, options) {
+    try {
+        return await fetch(path, options);
+    } catch {
+        throw new Error('Не удалось связаться с сервером. Проверьте подключение.');
+    }
+}
+
 export async function exportCsv() {
-    const res = await fetch('/rt/api/students/export', { cache: 'no-store' });
+    const res = await request('/rt/api/students/export', { cache: 'no-store' });
     if (!res.ok) throw new Error('Ошибка экспорта CSV');
     const blob = await res.blob();
     const url = URL.createObjectURL(blob);
@@ -18,7 +26,7 @@ export async function exportCsv() {
 
 export async function importCsv(file) {
     if (file.size > 5000000) throw new Error('Максимальный размер файла — 5 МБ');
-    const res = await fetch('/rt/api/students/import', {
+    const res = await request('/rt/api/students/import', {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'text/csv' },
@@ -36,13 +44,13 @@ export async function getJournal({ page = 0, isu, action } = {}) {
     if (isu) qs.set('isu', isu);
     if (action) qs.set('action', action);
 
-    const res = await fetch(`/rt/api/journal?${qs}`, {
+    const res = await request(`/rt/api/journal?${qs}`, {
         credentials: 'include',
         cache: 'no-store'
     });
     if (!res.ok) {
-        const errText = await res.text().catch(() => 'Ошибка получения журнала');
-        throw new Error(errText);
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || 'Не удалось загрузить журнал');
     }
     return res.json();
 }

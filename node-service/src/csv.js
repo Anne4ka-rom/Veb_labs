@@ -50,7 +50,7 @@ export async function importRows(req, rows) {
             if (report.errors.length < 100) report.errors.push({ isu, reason });
         };
         if (row.length !== columns.length || !/^(true|false)$/i.test(row[6].trim())) {
-            reject('failed', 'Проверьте число полей и значение foreignStudent');
+            reject('failed', 'Проверьте число полей и признак иностранного студента (true или false)');
             continue;
         }
         if (seen.has(isu)) {

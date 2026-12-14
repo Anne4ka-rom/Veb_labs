@@ -49,7 +49,7 @@ export default function Login() {
                     <div className="text-red-600 text-sm min-h-[1.25rem] text-center font-medium">{error}</div>
 
                     <div className="flex flex-col gap-1.5">
-                        <label className="font-bold text-sm text-blue-950">ИСУ ID:</label>
+                        <label className="font-bold text-sm text-blue-950">ИСУ:</label>
                         <input type="text" value={isu} onChange={e => setIsu(e.target.value.replace(/\D/g, '').slice(0, 6))} required className="w-full px-4 py-2.5 border border-blue-200 rounded-md text-base focus:outline-none focus:ring-2 focus:ring-blue-900 bg-blue-50/30" />
                     </div>
 

@@ -5,8 +5,8 @@ import { Providers } from './providers';
 import AppShell from '../src/components/AppShell';
 
 export const metadata = {
-    title: 'Университет ITMO',
-    description: 'Student management system'
+    title: 'Университет ИТМО',
+    description: 'Система управления студентами'
 };
 
 export default function RootLayout({ children }) {

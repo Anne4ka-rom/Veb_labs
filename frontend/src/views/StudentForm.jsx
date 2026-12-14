@@ -119,7 +119,7 @@ export default function StudentForm({ isu }) {
 
                 <div className="flex flex-col gap-5 mt-4">
                     <div className="flex flex-col gap-1.5">
-                        <label className="font-bold text-blue-950">ИСУ ID:</label>
+                        <label className="font-bold text-blue-950">ИСУ:</label>
                         <input id="isu" value={f.isu} onChange={change} readOnly={edit} required inputMode="numeric" pattern="[1-9][0-9]{5}" maxLength="6" className={`${inputClass} ${edit ? 'bg-gray-100 text-gray-500 cursor-not-allowed border-gray-200' : ''}`} />
                     </div>
 

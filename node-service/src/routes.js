@@ -10,7 +10,7 @@ export async function handleHttp(req, res) {
     const route = req.method + ' ' + url.pathname;
     if (route === 'POST /internal/events') {
         if (!config.internalSecret || req.headers['x-internal-secret'] !== config.internalSecret)
-            return json(res, 403, { error: 'forbidden' });
+            return json(res, 403, { error: 'Доступ запрещён' });
         let event;
         try { event = journalEntry(JSON.parse(await readBody(req))); }
         catch { return json(res, 400, { error: 'Некорректное событие' }); }
@@ -27,7 +27,7 @@ export async function handleHttp(req, res) {
     if (route === 'POST /api/students/import') {
         let rows;
         try { rows = parseCsv(await readBody(req)); }
-        catch (e) { return json(res, e instanceof RangeError ? 413 : 400, { error: e.message }); }
+        catch (e) { return json(res, e instanceof RangeError ? 413 : 400, { error: e instanceof TypeError ? 'Не удалось прочитать файл. Проверьте кодировку UTF-8.' : e.message }); }
         return json(res, 200, await importRows(req, rows));
     }
     if (route === 'GET /api/students/export') {
@@ -37,5 +37,5 @@ export async function handleHttp(req, res) {
             'Content-Disposition': 'attachment; filename="students.csv"' });
         return res.end('\uFEFF' + csv);
     }
-    return json(res, 404, { error: 'Not found' });
+    return json(res, 404, { error: 'Ресурс не найден' });
 }

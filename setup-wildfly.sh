@@ -11,7 +11,7 @@ data-source add --name=StudentDS --jndi-name=java:jboss/datasources/StudentDS --
 stop-embedded-server
 EOF
 
-/opt/jboss/wildfly/bin/jboss-cli.sh --file="$CLI_FILE" || echo "WARNING: jboss-cli failed, continuing"
+/opt/jboss/wildfly/bin/jboss-cli.sh --file="$CLI_FILE" || echo "Предупреждение: не удалось выполнить команды настройки WildFly. Запуск продолжается."
 rm -f "$CLI_FILE"
 
 exec /opt/jboss/wildfly/bin/standalone.sh -b 0.0.0.0

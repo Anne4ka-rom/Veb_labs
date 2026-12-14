@@ -101,8 +101,10 @@ export const AuthProvider = ({ children }) => {
         window.location.href = '/login';
     }, []);
 
+    const roleLabel = { ADMIN: 'Администратор', USER: 'Пользователь' }[user?.role] ?? 'Роль не определена';
+
     return (
-        <AuthContext.Provider value={{ user, loading, login, logout, isAdmin: user?.role === 'ADMIN' }}>
+        <AuthContext.Provider value={{ user, loading, login, logout, roleLabel, isAdmin: user?.role === 'ADMIN' }}>
             {children}
         </AuthContext.Provider>
     );

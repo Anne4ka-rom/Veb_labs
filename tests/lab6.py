@@ -1,4 +1,4 @@
-"""Integration test for the disposable lab6check stack only."""
+"""Интеграционный тест для временного стенда lab6check."""
 import csv
 import http.client
 import io
@@ -33,8 +33,8 @@ def request(path, status=200, cookie='', data=None, method=None):
     res = conn.getresponse()
     body = res.read().decode('utf-8-sig')
     conn.close()
-    assert res.status == status, (path, status, res.status, body[:160])
-    if path.endswith('/login') and data:
+    assert res.status == status, f"{path} — ожидался код {status}, получен {res.status}. Ответ: {body[:160]}"
+    if path.endswith('/login') and data and status == 200:
         return '; '.join(v.split(';')[0] for v in res.headers.get_all('Set-Cookie'))
     return json.loads(body) if 'application/json' in res.getheader('Content-Type', '') else body
 
@@ -53,13 +53,14 @@ def socket(cookie):
                    additional_headers={'Cookie': cookie}, open_timeout=10)
 
 
-# Run only against the dedicated Compose project with a tmpfs database.
+# Проверяем, что база тестового проекта размещена в памяти.
 mount = subprocess.check_output(['docker', 'inspect', '-f', '{{json .Mounts}}',
                                  'lab6check-db-1'], text=True)
 assert any(m['Type'] == 'tmpfs' and m['Destination'] == '/var/lib/postgresql/data'
            for m in json.loads(mount))
 request('/', 307)
-request(RT + '/journal', 401)
+assert request(RT + '/journal', 401)['error'] == 'Требуется авторизация'
+assert request(API + '/auth/login', 400, data={})['error'] == 'Введите ИСУ и пароль'
 admin, user = account('ADMIN'), account('USER')
 request('/journal', 307, user)
 request('/profile', 200, user)
@@ -69,19 +70,20 @@ request(RT + '/students/import', 403, user, 'invalid')
 request(RT + '/students/import', 400, admin, 'wrong,columns')
 request(API + '/students?size=5&page=1&sort=isu&order=desc', 200, user)
 request('/journal', 200, admin)
-request(RT + '/journal', 403, user)
+assert request(RT + '/journal', 403, user)['error'] == 'Доступ запрещён'
+assert request(RT + '/missing', 404, admin)['error'] == 'Ресурс не найден'
 request(API + '/students', 403, user, {})
 try:
     with socket(user):
-        raise AssertionError('USER received a WebSocket')
+        raise AssertionError('Обычный пользователь смог подключиться по WebSocket')
 except InvalidStatus as e:
     assert e.response.status_code == 403
-print('Roles and middleware OK')
+print('Проверка ролей и защиты маршрутов пройдена')
 isu = str(800000 + secrets.randbelow(99999))
 header = 'isu,name,num_group,apart,room,moveInDate,foreignStudent,notes\n'
 row = isu + ',Иван Иванов,A3124,1,55,2025-01-01,false,"тест, ""CSV""\nстрока"\n'
 journal = RT + '/journal?isu=' + isu
-# Ensure that export must fetch more than one page.
+# Для проверки экспорта создаём больше одной страницы записей.
 sql("""INSERT INTO students (isu,name,num_group,apart,room,move_in_date)
        SELECT n::text,'Тест Студент','A3124',1,21,'2025-01-01'
        FROM generate_series(700000,700104) n ON CONFLICT DO NOTHING""")
@@ -90,7 +92,8 @@ with socket(admin) as ws, socket(admin) as second:
         msg = json.loads(ws.recv(timeout=8))
         assert msg['action'] == action and msg['isu'] == isu
         assert json.loads(second.recv(timeout=8)) == msg
-        print('WS', action, msg['id'])
+        actions = {'created': 'создание', 'updated': 'изменение', 'deleted': 'удаление'}
+        print(f"Получено событие WebSocket №{msg['id']} — {actions[action]} записи студента")
 
     ws.send('ping')
     assert ws.recv(timeout=5) == 'pong'
@@ -120,5 +123,5 @@ for _ in range(30):
     except (OSError, AssertionError):
         time.sleep(1)
 else:
-    raise AssertionError('Journal unavailable after restart')
-print('CSV, CRUD and persistent journal OK')
+    raise AssertionError('После перезапуска не удалось получить прежние записи журнала')
+print('Проверки импорта и экспорта CSV, операций со студентами и сохранности журнала пройдены')

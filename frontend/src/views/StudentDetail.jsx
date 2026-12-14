@@ -53,7 +53,7 @@ export default function StudentDetail({ isu, initialStudent = null }) {
             <div className="w-full max-w-3xl mt-8 snow-card pt-8">
                 <div className="flex flex-col gap-4 mt-2">
                     <div className="flex flex-wrap items-baseline gap-4 border-b border-blue-50 pb-3">
-                        <span className="min-w-[12rem] font-bold text-blue-900">ИСУ ID:</span>
+                        <span className="min-w-[12rem] font-bold text-blue-900">ИСУ:</span>
                         <span className="text-lg">{student.isu}</span>
                     </div>
                     <div className="flex flex-wrap items-baseline gap-4 border-b border-blue-50 pb-3">

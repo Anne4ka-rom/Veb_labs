@@ -126,7 +126,7 @@ public class StudentService {
         if (room < 1 || room > 1000) throw new RuntimeException("Комната: 1-1000");
 
         try { LocalDate.parse(s.getMoveInDate()); }
-        catch (Exception e) { throw new RuntimeException("Дата: YYYY-MM-DD"); }
+        catch (Exception e) { throw new RuntimeException("Введите дату в формате ГГГГ-ММ-ДД"); }
 
         if (s.getForeignStudent() == null) s.setForeignStudent(false);
     }

@@ -49,7 +49,7 @@ public class AuthResource {
     @Path("/login")
     public Response login(LoginRequest req) {
         if (req == null || req.isu == null || req.password == null) {
-            return error(400, "isu и password обязательны");
+            return error(400, "Введите ИСУ и пароль");
         }
         if (!ISU_PATTERN.matcher(req.isu).matches()) {
             return error(400, "ИСУ: 6 цифр, первая не 0");
@@ -83,7 +83,7 @@ public class AuthResource {
             return error(400, "ИСУ: 6 цифр, первая не 0");
         }
         if (!EMAIL_PATTERN.matcher(req.email).matches()) {
-            return error(400, "Некорректный email");
+            return error(400, "Некорректный адрес электронной почты");
         }
         if (req.password.length() < 4) {
             return error(400, "Пароль: минимум 4 символа");
@@ -93,7 +93,7 @@ public class AuthResource {
             return error(409, "Пользователь с таким ИСУ уже зарегистрирован.");
         }
         if (dsl.selectFrom(Users.USERS).where(Users.USERS.EMAIL.eq(req.email)).fetchOne() != null) {
-            return error(409, "Пользователь с таким email уже зарегистрирован.");
+            return error(409, "Пользователь с таким адресом электронной почты уже зарегистрирован.");
         }
 
         var student = dsl.selectFrom(Students.STUDENTS)
@@ -143,7 +143,7 @@ public class AuthResource {
 
         LocalDateTime storedExp = stored.get(RefreshTokens.REFRESH_TOKENS.EXPIRES_AT);
         if (storedExp != null && storedExp.isBefore(LocalDateTime.now())) {
-            return error(401, "refresh-токен истёк, войдите заново");
+            return error(401, "Срок действия токена обновления истёк. Войдите заново.");
         }
 
         String role = user.get(Users.USERS.ROLE);

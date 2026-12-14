@@ -8,7 +8,7 @@ import { connectWs } from '../lib/wsClient';
 import RealtimeToast from './RealtimeToast';
 
 export default function AppShell({ children }) {
-    const { user, logout, isAdmin } = useContext(AuthContext);
+    const { user, roleLabel, logout, isAdmin } = useContext(AuthContext);
     const pathname = usePathname();
     const [toast, setToast] = useState(null);
 
@@ -67,7 +67,7 @@ export default function AppShell({ children }) {
                         <ul className="flex items-center gap-6 list-none m-0 p-0">
                             {user && (
                                 <li className="text-base text-blue-900 font-medium">
-                                    ИСУ: <Link href="/profile" className="font-bold underline hover:text-blue-600">{user.isu}</Link> ({user.role})
+                                    ИСУ: <Link href="/profile" className="font-bold underline hover:text-blue-600">{user.isu}</Link> ({roleLabel})
                                 </li>
                             )}
 

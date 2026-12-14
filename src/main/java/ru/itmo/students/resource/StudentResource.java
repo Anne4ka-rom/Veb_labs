@@ -42,12 +42,12 @@ public class StudentResource {
                          @QueryParam("size") @DefaultValue("20") int size) {
 
         if (sort == null || !ALLOWED_SORT.contains(sort))
-            return error(400, "sort: допустимые значения " + ALLOWED_SORT);
+            return error(400, "Допустимые поля сортировки: " + ALLOWED_SORT);
         String normalizedOrder = order == null ? "asc" : order.toLowerCase();
         if (!ALLOWED_ORDER.contains(normalizedOrder))
-            return error(400, "order: допустимые значения " + ALLOWED_ORDER);
+            return error(400, "Допустимые направления сортировки: " + ALLOWED_ORDER);
         if (room != null && (room < 1 || room > 1000))
-            return error(400, "room: 1-1000");
+            return error(400, "Номер комнаты должен быть от 1 до 1000");
 
         int safePage = Math.max(0, page);
         int safeSize = Math.min(Math.max(1, size), MAX_SIZE);

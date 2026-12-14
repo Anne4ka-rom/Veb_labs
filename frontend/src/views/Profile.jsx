@@ -6,7 +6,7 @@ import { AuthContext } from '../context/AuthContext';
 import Link from 'next/link';
 
 export default function Profile() {
-    const { user, loading } = useContext(AuthContext);
+    const { user, roleLabel, loading } = useContext(AuthContext);
     const router = useRouter();
 
     useEffect(() => {
@@ -22,12 +22,12 @@ export default function Profile() {
             <div className="w-full max-w-3xl mt-8 snow-card pt-8">
                 <div className="flex flex-col gap-4 mt-2">
                     <div className="flex flex-wrap items-baseline gap-4 border-b border-blue-50 pb-3">
-                        <span className="min-w-[12rem] font-bold text-blue-900">ИСУ ID:</span>
+                        <span className="min-w-[12rem] font-bold text-blue-900">ИСУ:</span>
                         <span className="text-lg">{user.isu}</span>
                     </div>
                     <div className="flex flex-wrap items-baseline gap-4 border-b border-blue-50 pb-3">
                         <span className="min-w-[12rem] font-bold text-blue-900">Роль:</span>
-                        <span className="text-lg">{user.role}</span>
+                        <span className="text-lg">{roleLabel}</span>
                     </div>
                 </div>
                 <div className="mt-8">

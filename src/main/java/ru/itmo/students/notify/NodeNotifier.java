@@ -42,17 +42,17 @@ public class NodeNotifier {
             client.sendAsync(req, HttpResponse.BodyHandlers.ofString())
                     .thenAccept(r -> {
                         if (r.statusCode() >= 300) {
-                            LOG.warning("Node ответил " + r.statusCode() + ": " + r.body());
+                            LOG.warning("Сервис Node.js вернул код " + r.statusCode() + ": " + r.body());
                         } else {
-                            LOG.info("Уведомление в Node успешно отправлено: " + event.id);
+                            LOG.info("В сервис Node.js отправлено событие №" + event.id);
                         }
                     })
                     .exceptionally(ex -> {
-                        LOG.log(Level.WARNING, "Не удалось уведомить Node", ex);
+                        LOG.log(Level.WARNING, "Не удалось отправить уведомление в сервис Node.js", ex);
                         return null;
                     });
         } catch (Exception e) {
-            LOG.log(Level.SEVERE, "Ошибка формирования запроса к Node", e);
+            LOG.log(Level.SEVERE, "Ошибка формирования запроса к сервису Node.js", e);
         }
     }
 }
