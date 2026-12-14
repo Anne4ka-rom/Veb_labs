@@ -1,109 +1,90 @@
-import crypto from 'node:crypto';
-import { verifyJwt } from './auth.js';
+import { createHash } from 'node:crypto';
+import { STATUS_CODES } from 'node:http';
+import { adminStatus } from './auth.js';
 
 const GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
 const clients = new Set();
 
-export function upgradeToWs(req, socket) {
-    const key = req.headers['sec-websocket-key'];
-    if (!key) { socket.destroy(); return null; }
-    const accept = crypto.createHash('sha1').update(key + GUID).digest('base64');
-    socket.write(
-        'HTTP/1.1 101 Switching Protocols\r\n' +
-        'Upgrade: websocket\r\n' +
-        'Connection: Upgrade\r\n' +
-        `Sec-WebSocket-Accept: ${accept}\r\n\r\n`
-    );
-    return socket;
+function send(socket, opcode, data = Buffer.alloc(0)) {
+    if (socket.destroyed || socket.writableLength > 65536 || data.length > 65535)
+        return socket.destroy();
+    const header = data.length < 126
+        ? [128 | opcode, data.length]
+        : [128 | opcode, 126, data.length >> 8, data.length & 255];
+    socket.write(Buffer.concat([Buffer.from(header), data]));
 }
 
-export function sendFrame(socket, text) {
-    const payload = Buffer.from(text, 'utf8');
-    const len = payload.length;
-    let header;
-
-    if (len < 126) {
-        header = Buffer.from([0x81, len]);
-    } else if (len < 65536) {
-        header = Buffer.alloc(4);
-        header[0] = 0x81;
-        header[1] = 126;
-        header.writeUInt16BE(len, 2);
-    } else {
-        header = Buffer.alloc(10);
-        header[0] = 0x81;
-        header[1] = 127;
-        header.writeBigUInt64BE(BigInt(len), 2);
-    }
-
-    socket.write(Buffer.concat([header, payload]));
-}
-
-export function registerWs(req, socket) {
-    const cookieHeader = req.headers.cookie || '';
-    const cookieMap = {};
-    for (const part of cookieHeader.split(';')) {
-        const i = part.indexOf('=');
-        if (i === -1) continue;
-        cookieMap[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
-    }
-
-    const claims = verifyJwt(cookieMap['accessToken']);
-    if (!claims || claims.type !== 'access') {
-        socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n');
-        socket.destroy();
-        return;
-    }
-
-    const client = { socket, role: claims.role, isu: claims.sub };
-    clients.add(client);
-
-    console.log(`WS Client connected: ISU=${claims.sub}, Role=${claims.role}. Total: ${clients.size}`);
-
-    socket.on('close', () => {
-        clients.delete(client);
-        console.log(`WS Client disconnected. Total: ${clients.size}`);
-    });
-    socket.on('error', () => clients.delete(client));
-
-    socket.on('data', (buf) => {
-        if (buf.length < 2) return;
-        const opcode = buf[0] & 0x0f;
-        if (opcode === 0x08) {
-            socket.write(Buffer.from([0x88, 0x00]));
-            socket.destroy();
-            clients.delete(client);
-        } else if (opcode === 0x09) {
-            socket.write(Buffer.from([0x8A, 0x00]));
-        } else if (opcode === 0x01) {
-            // текстовый фрейм: "ping" -> "pong"
-            const len = buf[1] & 0x7f;
-            let payloadStart = 2;
-            let payloadLen = len;
-            if (len === 126) { payloadLen = buf.readUInt16BE(2); payloadStart = 4; }
-            else if (len === 127) { payloadLen = Number(buf.readBigUInt64BE(2)); payloadStart = 10; }
-            const maskStart = payloadStart;
-            const dataStart = maskStart + 4;
-            if (buf.length < dataStart + payloadLen) return;
-            const mask = buf.slice(maskStart, maskStart + 4);
-            const data = Buffer.alloc(payloadLen);
-            for (let i = 0; i < payloadLen; i++) data[i] = buf[dataStart + i] ^ mask[i % 4];
-            const text = data.toString('utf8');
-            if (text === 'ping') sendFrame(socket, 'pong');
+// Клиенты только получают уведомления. Из входящих сообщений разрешены
+// управляющие кадры и короткая команда ping. TCP может разбить или склеить кадры.
+function reader(socket, client) {
+    let pending = Buffer.alloc(0);
+    return chunk => {
+        pending = Buffer.concat([pending, chunk]);
+        while (pending.length >= 2) {
+            const [flags, size] = pending;
+            const len = size & 127;
+            if (!(size & 128) || len > 125 || ![0x81, 0x88, 0x89, 0x8a].includes(flags))
+                return socket.destroy();
+            if (pending.length < len + 6) return;
+            const payload = pending.subarray(6, len + 6);
+            for (let i = 0; i < len; i++) payload[i] ^= pending[2 + i % 4];
+            pending = pending.subarray(len + 6);
+            if (flags === 0x88) {
+                send(socket, 8);
+                return socket.end();
+            }
+            if (flags === 0x89) send(socket, 10, payload);
+            if (flags === 0x8a) client.alive = true;
+            if (flags === 0x81 && payload.toString() === 'ping') send(socket, 1, Buffer.from('pong'));
         }
+    };
+}
+
+export async function registerWs(req, socket, head) {
+    const reject = code => socket.end('HTTP/1.1 ' + code + ' ' + STATUS_CODES[code] +
+        '\r\nConnection: close\r\nContent-Length: 0\r\n\r\n');
+    const key = req.headers['sec-websocket-key'];
+    if (req.method !== 'GET' || req.url !== '/ws' || req.headers.upgrade?.toLowerCase() !== 'websocket'
+        || req.headers['sec-websocket-version'] !== '13' || !/^[\w+/]{22}==$/.test(key))
+        return reject(400);
+    if (!['http://', 'https://'].some(prefix => req.headers.origin === prefix + req.headers.host))
+        return reject(403);
+    const status = await adminStatus(req);
+    if (status !== 200) return reject(status);
+    if (socket.destroyed) return;
+    const accept = createHash('sha1').update(key + GUID).digest('base64');
+    socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\n' +
+        'Connection: Upgrade\r\nSec-WebSocket-Accept: ' + accept + '\r\n\r\n');
+
+    const token = req.headers.cookie.match(/(?:^|;\s*)accessToken=([^;]+)/)?.[1];
+    // Подпись токена уже проверена Java. exp нужен для точного времени отключения.
+    const { exp } = JSON.parse(Buffer.from(token.split('.')[1], 'base64url'));
+    const client = { socket, alive: true, expires: exp * 1000 };
+    clients.add(client);
+    const heartbeat = setInterval(async () => {
+        if (!client.alive) return socket.destroy();
+        client.alive = false;
+        send(socket, 9);
+        if (await adminStatus(req).catch(() => 502) !== 200) socket.destroy();
+    }, 25000);
+    const expiry = setTimeout(() => {
+        send(socket, 8, Buffer.from([0x0f, 0xa1])); // 4001 — истёк access token
+        socket.end();
+    }, client.expires - Date.now());
+    socket.on('close', () => {
+        clearInterval(heartbeat);
+        clearTimeout(expiry);
+        clients.delete(client);
     });
+    socket.on('end', () => socket.end());
+    const read = reader(socket, client);
+    socket.on('data', read);
+    if (head.length) read(head);
 }
 
 export function broadcastToAdmins(event) {
-    const msg = JSON.stringify(event);
-    console.log(`Broadcasting event to ${clients.size} clients...`);
-    for (const c of clients) {
-        if (c.role === 'ADMIN' || c.role === 'ROLE_ADMIN') {
-            try {
-                sendFrame(c.socket, msg);
-            } catch {
-                clients.delete(c);
-            }
-        }
+    const payload = Buffer.from(JSON.stringify(event));
+    for (const { socket, expires } of clients) {
+        if (Date.now() < expires && socket.writable) send(socket, 1, payload);
     }
 }

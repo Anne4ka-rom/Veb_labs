@@ -1,17 +1,15 @@
 export function json(res, status, body) {
-    const data = JSON.stringify(body);
-    res.writeHead(status, {
-        'Content-Type': 'application/json; charset=utf-8',
-        'Content-Length': Buffer.byteLength(data),
-    });
-    res.end(data);
+    res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify(body));
 }
 
-export function readBody(req) {
-    return new Promise((resolve, reject) => {
-        let buf = '';
-        req.on('data', (ch) => { buf += ch; if (buf.length > 5_000_000) req.destroy(); });
-        req.on('end', () => resolve(buf));
-        req.on('error', reject);
-    });
+export async function readBody(req) {
+    const chunks = [];
+    let size = 0;
+    for await (const chunk of req) {
+        size += chunk.length;
+        if (size > 5_000_000) throw new RangeError('Превышен лимит 5 МБ');
+        chunks.push(chunk);
+    }
+    return new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks));
 }

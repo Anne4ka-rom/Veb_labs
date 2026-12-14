@@ -10,7 +10,7 @@ import jakarta.ws.rs.core.SecurityContext;
 import ru.itmo.students.dto.StudentDto;
 import ru.itmo.students.service.StudentService;
 
-import java.util.ArrayList;
+
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -100,62 +100,6 @@ public class StudentResource {
     public Response delete(@PathParam("isu") String isu) {
         service.delete(isu, ctx);
         return Response.noContent().build();
-    }
-
-    @POST
-    @Path("/import")
-    @Consumes(MediaType.TEXT_PLAIN)
-    @RolesAllowed("ADMIN")
-    public Response importCsv(String csvText) {
-        if (csvText == null || csvText.trim().isEmpty()) {
-            return error(400, "Пустой CSV");
-        }
-
-        String[] lines = csvText.split("\n");
-        if (lines.length < 2) return error(400, "Недостаточно строк в CSV");
-
-        int created = 0, conflicts = 0, failed = 0;
-        List<Map<String, String>> errors = new ArrayList<>();
-
-        for (int i = 1; i < lines.length; i++) {
-            String line = lines[i].trim();
-            if (line.isEmpty()) continue;
-
-            String[] parts = line.split(",", -1);
-            if (parts.length < 8) { failed++; continue; }
-
-            StudentDto s = new StudentDto();
-            s.setIsu(parts[0].trim());
-            s.setName(parts[1].trim().replace("\"", ""));
-            s.setNumGroup(parts[2].trim());
-            s.setApart(parts[3].trim());
-            s.setRoom(parts[4].trim());
-            s.setMoveInDate(parts[5].trim());
-            s.setForeignStudent(Boolean.parseBoolean(parts[6].trim()));
-            s.setNotes(parts[7].trim().replace("\"", ""));
-
-            try {
-                service.create(s, ctx);
-                created++;
-            } catch (Exception e) {
-                if (e.getMessage() != null && e.getMessage().contains("уже существует")) {
-                    conflicts++;
-                } else {
-                    failed++;
-                    Map<String, String> err = new LinkedHashMap<>();
-                    err.put("isu", s.getIsu());
-                    err.put("reason", e.getMessage());
-                    errors.add(err);
-                }
-            }
-        }
-
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("created", created);
-        body.put("conflicts", conflicts);
-        body.put("failed", failed);
-        body.put("errors", errors);
-        return Response.ok(body).build();
     }
 
     private Response error(int status, String message) {

@@ -8,14 +8,14 @@ import org.jooq.Field;
 import org.jooq.Record;
 import org.jooq.Table;
 import org.jooq.impl.DSL;
-import ru.itmo.students.dto.JournalEntryDto;
+import ru.itmo.students.dto.StudentEvent;
 
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
 @ApplicationScoped
-public class JournalRepository {
+public class EventRepository {
 
     @Inject
     DSLContext dsl;
@@ -29,15 +29,15 @@ public class JournalRepository {
     private static final Field<String> ACTOR_ISU  = DSL.field("actor_isu", String.class);
     private static final Field<String> ACTOR_ROLE = DSL.field("actor_role", String.class);
 
-    public void insert(String action, String studentIsu, String studentName,
+    public StudentEvent insert(String action, String studentIsu, String studentName,
                        String actorIsu, String actorRole) {
-        dsl.insertInto(JOURNAL)
+        return map(dsl.insertInto(JOURNAL)
                 .columns(ACTION, ST_ISU, ST_NAME, ACTOR_ISU, ACTOR_ROLE)
                 .values(action, studentIsu, studentName, actorIsu, actorRole)
-                .execute();
+                .returningResult(ID, TS, ACTION, ST_ISU, ST_NAME, ACTOR_ISU, ACTOR_ROLE).fetchSingle());
     }
 
-    public List<JournalEntryDto> find(int page, int size, String studentIsu, String action) {
+    public List<StudentEvent> find(int page, int size, String studentIsu, String action) {
         Condition c = DSL.trueCondition();
         if (studentIsu != null && !studentIsu.isBlank()) c = c.and(ST_ISU.eq(studentIsu));
         if (action != null && !action.isBlank())         c = c.and(ACTION.eq(action));
@@ -61,8 +61,8 @@ public class JournalRepository {
         return dsl.selectCount().from(JOURNAL).where(c).fetchOne(0, long.class);
     }
 
-    private JournalEntryDto map(Record r) {
-        JournalEntryDto d = new JournalEntryDto();
+    private StudentEvent map(Record r) {
+        StudentEvent d = new StudentEvent();
         d.id = r.get(ID);
         OffsetDateTime ts = r.get(TS);
         d.ts = ts != null ? ts.toInstant().toString() : null;

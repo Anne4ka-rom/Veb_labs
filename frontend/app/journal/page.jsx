@@ -21,7 +21,7 @@ async function getMe() {
 async function getJournal(page = 0, size = 20) {
     const cookieHeader = cookies().toString();
     try {
-        const res = await fetch(`${API_BASE}/journal?page=${page}&size=${size}`, {
+        const res = await fetch(`${process.env.NODE_SERVICE_URL || 'http://node-service:3001'}/api/journal?page=${page}&size=${size}`, {
             headers: cookieHeader ? { Cookie: cookieHeader } : {},
             cache: 'no-store',
         });

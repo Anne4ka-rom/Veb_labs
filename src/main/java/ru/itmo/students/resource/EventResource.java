@@ -5,19 +5,19 @@ import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
-import ru.itmo.students.dto.JournalEntryDto;
-import ru.itmo.students.service.JournalService;
+import ru.itmo.students.dto.StudentEvent;
+import ru.itmo.students.repository.EventRepository;
 
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-@Path("/journal")
+@Path("/events")
 @Produces(MediaType.APPLICATION_JSON)
-public class JournalResource {
+public class EventResource {
 
     @Inject
-    JournalService service;
+    EventRepository events;
 
     @GET
     @RolesAllowed("ADMIN")
@@ -28,8 +28,8 @@ public class JournalResource {
         int safePage = Math.max(0, page);
         int safeSize = Math.min(Math.max(1, size), 100);
 
-        List<JournalEntryDto> content = service.list(safePage, safeSize, isu, action);
-        long total = service.count(isu, action);
+        List<StudentEvent> content = events.find(safePage, safeSize, isu, action);
+        long total = events.count(isu, action);
 
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("content", content);
@@ -37,15 +37,5 @@ public class JournalResource {
         body.put("page", safePage);
         body.put("size", safeSize);
         return Response.ok(body).build();
-    }
-
-    @GET
-    @Path("/recent-events")
-    @RolesAllowed({"USER", "ADMIN"})
-    public List<JournalEntryDto> getEvents(@QueryParam("lastId") @DefaultValue("0") long lastId) {
-        List<JournalEntryDto> all = service.list(0, 10, null, null);
-        return all.stream()
-                .filter(e -> e.id > lastId)
-                .collect(java.util.stream.Collectors.toList());
     }
 }

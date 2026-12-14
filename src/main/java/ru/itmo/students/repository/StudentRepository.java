@@ -99,8 +99,8 @@ public class StudentRepository {
                 .map(this::map);
     }
 
-    public void save(StudentDto s) {
-        dsl.insertInto(Students.STUDENTS)
+    public boolean save(StudentDto s) {
+        return dsl.insertInto(Students.STUDENTS)
                 .set(Students.STUDENTS.ISU, s.getIsu())
                 .set(Students.STUDENTS.NAME, s.getName())
                 .set(Students.STUDENTS.NUM_GROUP, s.getNumGroup())
@@ -109,11 +109,12 @@ public class StudentRepository {
                 .set(Students.STUDENTS.MOVE_IN_DATE, LocalDate.parse(s.getMoveInDate()))
                 .set(Students.STUDENTS.FOREIGN_STUDENT, s.getForeignStudent())
                 .set(Students.STUDENTS.NOTES, s.getNotes())
-                .execute();
+                .onConflict(Students.STUDENTS.ISU).doNothing()
+                .execute() == 1;
     }
 
-    public void update(StudentDto s) {
-        dsl.update(Students.STUDENTS)
+    public boolean update(StudentDto s) {
+        return dsl.update(Students.STUDENTS)
                 .set(Students.STUDENTS.NAME, s.getName())
                 .set(Students.STUDENTS.NUM_GROUP, s.getNumGroup())
                 .set(Students.STUDENTS.APART, s.getApart() != null ? Integer.parseInt(s.getApart()) : 1)
@@ -122,7 +123,7 @@ public class StudentRepository {
                 .set(Students.STUDENTS.FOREIGN_STUDENT, s.getForeignStudent())
                 .set(Students.STUDENTS.NOTES, s.getNotes())
                 .where(Students.STUDENTS.ISU.eq(s.getIsu()))
-                .execute();
+                .execute() == 1;
     }
 
     public boolean delete(String isu) {

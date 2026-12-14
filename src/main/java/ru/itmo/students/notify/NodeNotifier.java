@@ -1,8 +1,11 @@
 package ru.itmo.students.notify;
 
-import jakarta.annotation.PostConstruct;
+
 import jakarta.enterprise.context.ApplicationScoped;
-import org.eclipse.microprofile.config.inject.ConfigProperty;
+import jakarta.enterprise.event.Observes;
+import jakarta.enterprise.event.TransactionPhase;
+import ru.itmo.students.dto.StudentEvent;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -17,41 +20,19 @@ public class NodeNotifier {
 
     private static final Logger LOG = Logger.getLogger(NodeNotifier.class.getName());
 
-    @ConfigProperty(name = "node.service.url", defaultValue = "http://node-service:3001")
-    String nodeUrl;
+    private final ObjectMapper mapper = new ObjectMapper();
+    private final String secret = System.getenv("INTERNAL_SECRET");
+    private final URI endpoint = URI.create(System.getenv().getOrDefault("NODE_URL",
+            "http://node-service:3001") + "/internal/events");
+    private final HttpClient client = HttpClient.newBuilder()
+            .version(HttpClient.Version.HTTP_1_1)
+            .connectTimeout(Duration.ofSeconds(2)).build();
 
-    @ConfigProperty(name = "node.internal.secret", defaultValue = "super-internal-secret-change-me")
-    String secret;
-
-    private HttpClient client;
-    private String safeNodeUrl;
-
-    @PostConstruct
-    void init() {
-        this.client = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(2))
-                .build();
-
-        String rawUrl = nodeUrl != null ? nodeUrl.trim() : "http://node-service:3001";
-        if (!rawUrl.startsWith("http://") && !rawUrl.startsWith("https://")) {
-            rawUrl = "http://" + rawUrl;
-        }
-        if (rawUrl.endsWith("/")) {
-            rawUrl = rawUrl.substring(0, rawUrl.length() - 1);
-        }
-        this.safeNodeUrl = rawUrl;
-        LOG.info("NodeNotifier инициализирован с URL: " + this.safeNodeUrl);
-    }
-
-    public void notify(String action, String isu, String name, String actorIsu) {
-        String body = String.format(
-                "{\"action\":\"%s\",\"isu\":\"%s\",\"name\":\"%s\",\"actorIsu\":\"%s\",\"ts\":\"%s\"}",
-                esc(action), esc(isu), esc(name), esc(actorIsu),
-                java.time.Instant.now().toString());
-
+    public void notify(@Observes(during = TransactionPhase.AFTER_SUCCESS) StudentEvent event) {
         try {
+            String body = mapper.writeValueAsString(event);
             HttpRequest req = HttpRequest.newBuilder()
-                    .uri(URI.create(this.safeNodeUrl + "/internal/events"))
+                    .uri(endpoint)
                     .timeout(Duration.ofSeconds(2))
                     .header("Content-Type", "application/json")
                     .header("X-Internal-Secret", secret)
@@ -63,7 +44,7 @@ public class NodeNotifier {
                         if (r.statusCode() >= 300) {
                             LOG.warning("Node ответил " + r.statusCode() + ": " + r.body());
                         } else {
-                            LOG.info("Уведомление в Node успешно отправлено: " + action + " " + isu);
+                            LOG.info("Уведомление в Node успешно отправлено: " + event.id);
                         }
                     })
                     .exceptionally(ex -> {
@@ -73,9 +54,5 @@ public class NodeNotifier {
         } catch (Exception e) {
             LOG.log(Level.SEVERE, "Ошибка формирования запроса к Node", e);
         }
-    }
-
-    private String esc(String s) {
-        return s == null ? "" : s.replace("\\", "\\\\").replace("\"", "\\\"");
     }
 }

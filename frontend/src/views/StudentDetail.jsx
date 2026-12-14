@@ -1,4 +1,5 @@
 'use client';
+import { invalidateStudents } from '../actions/students';
 
 import React, { useState, useEffect, useContext } from 'react';
 import { useRouter } from 'next/navigation';
@@ -28,6 +29,7 @@ export default function StudentDetail({ isu, initialStudent = null }) {
         setDeleting(true);
         try {
             await firstValueFrom(api.delete('/students/' + isu));
+            await invalidateStudents(isu);
             router.push('/');
             router.refresh();
         } catch (err) {

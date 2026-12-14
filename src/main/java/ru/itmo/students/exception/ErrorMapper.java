@@ -16,6 +16,7 @@ public class ErrorMapper implements ExceptionMapper<RuntimeException> { // об�
     @Override // переопределяем метод интерфейса ExceptionMapper
     public Response toResponse(RuntimeException e) { // метод, который превращает пойманное исключение в HTTP-ответ
         String msg = e.getMessage() != null ? e.getMessage() : "Ошибка сервера"; // берём текст ошибки из исключения или подставляем дефолтный, если он null
+        if ("ИСУ уже существует".equals(msg)) return Response.status(409).entity(Map.of("error", msg)).build();
         LOG.log(Level.WARNING, "Ошибка валидации/обработки: " + msg, e); // пишем в лог на уровне WARNING сообщение и само исключение (со стектрейсом)
         return Response.status(400).entity(Map.of("error", msg, "status", 400)).build(); // собираем ответ со статусом 400 и JSON-телом {error, status} и отдаём его
     }

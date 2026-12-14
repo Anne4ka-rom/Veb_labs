@@ -15,12 +15,14 @@ export default function AppShell({ children }) {
     const [toast, setToast] = useState(null);
 
     useEffect(() => {
-        if (!user) return;
+        if (!isAdmin) return;
         const stop = connectWs((msg) => {
-            if (msg.type === 'student_event') setToast({ ...msg, _key: Date.now() });
+            if (msg.type !== 'student_event') return;
+            window.dispatchEvent(new CustomEvent('student-event', { detail: msg }));
+            setToast({ ...msg, _key: msg.id });
         });
         return stop;
-    }, [user]);
+    }, [isAdmin, user?.isu]);
 
     const handleLogout = async (e) => {
         e.preventDefault();

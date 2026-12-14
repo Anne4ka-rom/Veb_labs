@@ -1,6 +1,6 @@
 package ru.itmo.students.dto;
 
-public class JournalEntryDto {
+public class StudentEvent {
     public Long id;
     public String ts;
     public String action;
@@ -9,5 +9,5 @@ public class JournalEntryDto {
     public String actorIsu;
     public String actorRole;
 
-    public JournalEntryDto() {}
+    public StudentEvent() {}
 }

@@ -1,0 +1,5 @@
+**
+!pom.xml
+!src/
+!src/**
+!setup-wildfly.sh

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useContext, useRef, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { BehaviorSubject, firstValueFrom, interval, merge } from 'rxjs';
+import { BehaviorSubject, firstValueFrom } from 'rxjs';
 import { debounceTime, switchMap, catchError, startWith, map } from 'rxjs/operators';
 import { api } from '../services/api';
 import { AuthContext } from '../context/AuthContext';
@@ -23,7 +23,6 @@ const toPage = data => (Array.isArray(data)
     ? { content: data, total: data.length }
     : { content: data?.content ?? [], total: data?.total ?? data?.content?.length ?? 0 });
 
-const POLLING_INTERVAL = 5000;
 
 export default function StudentList({ initialData = null }) {
     const router = useRouter();
@@ -66,16 +65,13 @@ export default function StudentList({ initialData = null }) {
     }, []);
 
     useEffect(() => {
-        const poll$ = interval(POLLING_INTERVAL);
-
-        const subscription = merge(queryRef.current, poll$).pipe(
+        const subscription = queryRef.current.pipe(
             debounceTime(300),
-            switchMap((source) => {
-                const reqQuery = typeof source === 'number' ? queryRef.current.value : source;
+            switchMap((reqQuery) => {
                 return api.get('/students', reqQuery).pipe(
                     map(data => ({ loading: false, data: toPage(data), error: null })),
                     catchError(e => {
-                        console.error("Ошибка при опросе:", e);
+                        console.error("Ошибка загрузки студентов:", e);
                         return [{ loading: false, data: null, error: e.message }];
                     }),
                     startWith({ loading: true, data: null, error: null })
@@ -122,6 +118,7 @@ export default function StudentList({ initialData = null }) {
         try {
             await firstValueFrom(api.delete('/students/' + isu));
             await invalidateStudents(isu);
+            queryRef.current.next(queryRef.current.value);
         } catch (err) {
             alert(err.message);
         } finally {
@@ -130,7 +127,7 @@ export default function StudentList({ initialData = null }) {
     };
 
     const onExport = () => {
-        exportCsv(students);
+        exportCsv().catch(err => alert(err.message));
     };
 
     const onImportFile = async (e) => {
@@ -140,6 +137,7 @@ export default function StudentList({ initialData = null }) {
         setImporting(true);
         try {
             const r = await importCsv(file);
+            if (r.created) await invalidateStudents();
             const lines = [`Импорт завершён.`, `Создано: ${r.created}`, `Конфликтов: ${r.conflicts}`, `Ошибок: ${r.failed}`];
             if (r.errors?.length) {
                 lines.push('', 'Детали конфликтов:');

@@ -1,74 +1,53 @@
 'use client';
 
-// Настоящий WebSocket-клиент к node-service через nginx (/ws).
-// Протокол: сервер -> клиент шлёт JSON { type: 'student_event', action, isu, name, actorIsu, ts }.
-// Клиент шлёт ping раз в 25 с, чтобы nginx не закрыл соединение по таймауту.
+import { firstValueFrom } from 'rxjs';
+import { api } from '../services/api';
 
+// Браузер отвечает на управляющие ping сервера автоматически.
 export function connectWs(onEvent) {
-    if (typeof window === 'undefined') return () => {};
-
     let closed = false;
-    let ws = null;
-    let reconnectTimer = null;
-    let pingTimer = null;
+    let socket;
+    let timer;
     let attempt = 0;
 
-    const buildUrl = () => {
-        const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-        return `${proto}//${window.location.host}/ws`;
-    };
-
-    const scheduleReconnect = () => {
+    function reconnect() {
         if (closed) return;
-        const delay = Math.min(1000 * Math.pow(2, attempt), 15000);
-        attempt++;
-        reconnectTimer = setTimeout(open, delay);
-    };
+        const delay = Math.min(1000 * 2 ** attempt++, 15000);
+        timer = setTimeout(async () => {
+            try {
+                // Общий HTTP-клиент обновляет истёкший accessToken через /auth/refresh.
+                const user = await firstValueFrom(api.get('/auth/me'));
+                if (!closed && user.role === 'ADMIN') open();
+            } catch {
+                reconnect();
+            }
+        }, delay);
+    }
 
-    const open = () => {
-        if (closed) return;
+    function open() {
+        const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
         try {
-            ws = new WebSocket(buildUrl());
+            socket = new WebSocket(`${proto}//${location.host}/ws`);
         } catch {
-            scheduleReconnect();
+            reconnect();
             return;
         }
-
-        ws.onopen = () => {
+        socket.onopen = () => {
+            if (attempt) window.dispatchEvent(new Event('student-event'));
             attempt = 0;
-            pingTimer = setInterval(() => {
-                if (ws && ws.readyState === WebSocket.OPEN) ws.send('ping');
-            }, 25000);
         };
-
-        ws.onmessage = (ev) => {
-            if (ev.data === 'pong' || ev.data === 'ping') return;
-            try {
-                const msg = JSON.parse(ev.data);
-                if (msg && msg.type) onEvent(msg);
-            } catch {
-                /* ignore non-JSON */
-            }
+        socket.onmessage = ({ data }) => {
+            let msg;
+            try { msg = JSON.parse(data); } catch { return; }
+            if (!closed && msg?.type === 'student_event') onEvent(msg);
         };
-
-        ws.onclose = () => {
-            if (pingTimer) { clearInterval(pingTimer); pingTimer = null; }
-            ws = null;
-            scheduleReconnect();
-        };
-
-        ws.onerror = () => {
-        };
-    };
+        socket.onclose = reconnect;
+    }
 
     open();
-
     return () => {
         closed = true;
-        if (reconnectTimer) clearTimeout(reconnectTimer);
-        if (pingTimer) clearInterval(pingTimer);
-        if (ws) {
-            try { ws.close(); } catch {}
-        }
+        clearTimeout(timer);
+        socket?.close();
     };
 }

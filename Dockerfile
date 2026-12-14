@@ -1,13 +1,13 @@
+FROM maven:3.9-eclipse-temurin-17 AS build
+WORKDIR /app
+COPY pom.xml ./
+COPY src ./src
+RUN mvn -B -ntp package && cp /root/.m2/repository/org/postgresql/postgresql/42.6.0/postgresql-42.6.0.jar /app/driver.jar
+
 FROM quay.io/wildfly/wildfly:30.0.1.Final-jdk17
-
-# WAR
-COPY --chown=jboss:jboss target/student-backend.war /opt/jboss/wildfly/standalone/deployments/
-
-# PostgreSQL driver module
-RUN mkdir -p /opt/jboss/wildfly/modules/system/layers/base/org/postgresql/main \
- && curl -L -o /opt/jboss/wildfly/modules/system/layers/base/org/postgresql/main/postgresql-42.6.0.jar \
-    https://repo1.maven.org/maven2/org/postgresql/postgresql/42.6.0/postgresql-42.6.0.jar \
- && cat > /opt/jboss/wildfly/modules/system/layers/base/org/postgresql/main/module.xml <<'MODULE'
+COPY --from=build --chown=jboss:jboss /app/target/student-backend.war /opt/jboss/wildfly/standalone/deployments/
+COPY --from=build --chown=jboss:jboss /app/driver.jar /opt/jboss/wildfly/modules/system/layers/base/org/postgresql/main/postgresql-42.6.0.jar
+RUN cat > /opt/jboss/wildfly/modules/system/layers/base/org/postgresql/main/module.xml <<'MODULE'
 <?xml version="1.0" encoding="UTF-8"?>
 <module xmlns="urn:jboss:module:1.9" name="org.postgresql">
     <resources>

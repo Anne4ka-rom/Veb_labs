@@ -1,17 +1,20 @@
 import http from 'node:http';
 import { config } from './config.js';
 import { handleHttp } from './routes.js';
-import { upgradeToWs, registerWs } from './ws.js';
+import { json } from './http.js';
+import { registerWs } from './ws.js';
 
-const server = http.createServer(handleHttp);
-
-server.on('upgrade', (req, socket) => {
-    const path = new URL(req.url, `http://${req.headers.host}`).pathname;
-    if (path !== '/ws') { socket.destroy(); return; }
-    const ws = upgradeToWs(req, socket);
-    if (ws) registerWs(req, ws);
+const server = http.createServer((req, res) => {
+    handleHttp(req, res).catch(error => {
+        console.error('HTTP request failed:', error.message);
+        if (!res.headersSent) json(res, 502, { error: 'Ошибка связи с Java-сервисом' });
+        else res.destroy();
+    });
 });
 
-server.listen(config.port, () => {
-    console.log(`Node service listening on :${config.port}`);
+server.on('upgrade', (req, socket, head) => {
+    socket.on('error', () => socket.destroy());
+    registerWs(req, socket, head).catch(() => socket.destroy());
 });
+
+server.listen(config.port, () => console.log('Node service listening on', config.port));

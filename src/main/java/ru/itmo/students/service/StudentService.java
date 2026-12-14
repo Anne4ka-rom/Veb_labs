@@ -5,7 +5,10 @@ import jakarta.inject.Inject;
 import jakarta.ws.rs.core.SecurityContext;
 import ru.itmo.students.dto.StudentDto;
 import ru.itmo.students.exception.NotFoundException;
-import ru.itmo.students.notify.NodeNotifier;
+import jakarta.enterprise.event.Event;
+import jakarta.transaction.Transactional;
+import ru.itmo.students.dto.StudentEvent;
+import ru.itmo.students.repository.EventRepository;
 import ru.itmo.students.repository.StudentRepository;
 
 import java.time.LocalDate;
@@ -15,8 +18,8 @@ import java.util.regex.Pattern;
 @ApplicationScoped
 public class StudentService {
     @Inject StudentRepository repository;
-    @Inject JournalService journal;
-    @Inject NodeNotifier notifier;
+    @Inject EventRepository events;
+    @Inject Event<StudentEvent> notifications;
 
     private static final Pattern ISU_PATTERN = Pattern.compile("^[1-9]\\d{5}$");
     private static final Pattern GROUP_PATTERN = Pattern.compile("^[A-Za-z][34][1-4]\\d{2}$");
@@ -37,38 +40,30 @@ public class StudentService {
         return repository.findByIsu(isu).orElseThrow(() -> new NotFoundException("Студент не найден"));
     }
 
+    @Transactional
     public StudentDto create(StudentDto s, SecurityContext ctx) {
         validate(s);
-        if (repository.findByIsu(s.getIsu()).isPresent()) {
+        if (!repository.save(s)) {
             throw new RuntimeException("ИСУ уже существует");
         }
-        repository.save(s);
 
-        String actorIsu = ctx != null && ctx.getUserPrincipal() != null
-                ? ctx.getUserPrincipal().getName() : null;
-        String actorRole = ctx != null && ctx.isUserInRole("ADMIN") ? "ADMIN" : "USER";
-
-        journal.log("created", s.getIsu(), s.getName(), actorIsu, actorRole);
-        notifier.notify("created", s.getIsu(), s.getName(), actorIsu);
+        publish("created", s, ctx);
 
         return s;
     }
 
+    @Transactional
     public StudentDto update(String isu, StudentDto s, SecurityContext ctx) {
         getByIsu(isu);
         s.setIsu(isu);
         validate(s);
-        repository.update(s);
+        if (!repository.update(s)) throw new NotFoundException("Студент не найден");
 
-        String actorIsu = ctx != null && ctx.getUserPrincipal() != null
-                ? ctx.getUserPrincipal().getName() : null;
-        String actorRole = ctx != null && ctx.isUserInRole("ADMIN") ? "ADMIN" : "USER";
-
-        journal.log("updated", isu, s.getName(), actorIsu, actorRole);
-        notifier.notify("updated", isu, s.getName(), actorIsu);
+        publish("updated", s, ctx);
         return s;
     }
 
+    @Transactional
     public StudentDto patch(String isu, StudentDto p, SecurityContext ctx) {
         StudentDto s = getByIsu(isu);
         if (p.getName() != null) s.setName(p.getName());
@@ -79,17 +74,13 @@ public class StudentService {
         if (p.getForeignStudent() != null) s.setForeignStudent(p.getForeignStudent());
         if (p.getNotes() != null) s.setNotes(p.getNotes());
         validate(s);
-        repository.update(s);
+        if (!repository.update(s)) throw new NotFoundException("Студент не найден");
 
-        String actorIsu = ctx != null && ctx.getUserPrincipal() != null
-                ? ctx.getUserPrincipal().getName() : null;
-        String actorRole = ctx != null && ctx.isUserInRole("ADMIN") ? "ADMIN" : "USER";
-
-        journal.log("updated", isu, s.getName(), actorIsu, actorRole);
-        notifier.notify("updated", isu, s.getName(), actorIsu);
+        publish("updated", s, ctx);
         return s;
     }
 
+    @Transactional
     public void delete(String isu, SecurityContext ctx) {
         StudentDto s = getByIsu(isu);
 
@@ -101,12 +92,13 @@ public class StudentService {
             throw new NotFoundException("Студент не найден");
         }
 
-        String actorIsu = ctx != null && ctx.getUserPrincipal() != null
-                ? ctx.getUserPrincipal().getName() : null;
-        String actorRole = ctx != null && ctx.isUserInRole("ADMIN") ? "ADMIN" : "USER";
+        publish("deleted", s, ctx);
+    }
 
-        journal.log("deleted", isu, s.getName(), actorIsu, actorRole);
-        notifier.notify("deleted", isu, s.getName(), actorIsu);
+    private void publish(String action, StudentDto student, SecurityContext ctx) {
+        var event = events.insert(action, student.getIsu(), student.getName(),
+                ctx.getUserPrincipal().getName(), ctx.isUserInRole("ADMIN") ? "ADMIN" : "USER");
+        notifications.fire(event);
     }
 
     private void validate(StudentDto s) {

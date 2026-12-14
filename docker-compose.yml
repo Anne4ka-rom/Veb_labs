@@ -28,7 +28,6 @@ services:
     build: ./node-service
     environment:
       PORT: 3001
-      JWT_SECRET: mySuperSecretKeyForJwtTokenGenerationMustBeLongEnough123456
       INTERNAL_SECRET: super-internal-secret-change-me
       JAVA_URL: http://java-service:8080/student-backend/api
     depends_on:

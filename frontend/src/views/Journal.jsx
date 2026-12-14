@@ -10,11 +10,11 @@ export default function Journal({ initialData }) {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
 
-    const load = async () => {
+    const load = async (page = 0) => {
         setLoading(true);
         setError('');
         try {
-            const res = await getJournal({ page: 0, size: 50 });
+            const res = await getJournal({ page, size: 20 });
             if (res && res.content) setData(res);
             else setData({ content: [], total: 0, page: 0, size: 20 });
         } catch (e) {
@@ -26,9 +26,10 @@ export default function Journal({ initialData }) {
 
     useEffect(() => {
         if (!initialData || !initialData.content) load();
-        const handler = () => load();
+        let timer;
+        const handler = () => { clearTimeout(timer); timer = setTimeout(() => load(), 200); };
         window.addEventListener('student-event', handler);
-        return () => window.removeEventListener('student-event', handler);
+        return () => { clearTimeout(timer); window.removeEventListener('student-event', handler); };
     }, []);
 
     if (error) return <div className="text-red-600 text-lg mt-10">{error}</div>;
@@ -57,7 +58,7 @@ export default function Journal({ initialData }) {
                             <tr key={row.id} className="border-b border-blue-50 last:border-none hover:bg-blue-50/30 transition-colors">
                                 <td className="p-4 text-center">{new Date(row.ts).toLocaleString('ru-RU')}</td>
                                 <td className="p-4 text-center font-semibold text-blue-900">
-                                    {row.action === 'created' ? 'Создан' : row.action === 'updated' ? 'Изменён' : 'Удалён'}
+                                    {row.label}
                                 </td>
                                 <td className="p-4 text-center">{row.studentName} ({row.studentIsu})</td>
                                 <td className="p-4 text-center">{row.actorIsu}</td>
@@ -68,6 +69,13 @@ export default function Journal({ initialData }) {
                 )}
             </div>
 
+            {data.total > data.size && (
+                <nav className="flex justify-center gap-6 mt-5">
+                    <button disabled={loading || !data.page} onClick={() => load(data.page - 1)}>Назад</button>
+                    <span>{data.page + 1} / {Math.ceil(data.total / data.size)}</span>
+                    <button disabled={loading || (data.page + 1) * data.size >= data.total} onClick={() => load(data.page + 1)}>Далее</button>
+                </nav>
+            )}
             <div className="mt-8 flex justify-center">
                 <Link href="/" className="bg-white text-blue-900 border-2 border-blue-900 px-6 py-2.5 rounded-md text-base font-semibold hover:bg-blue-50 transition-colors shadow-sm">
                     Назад к студентам

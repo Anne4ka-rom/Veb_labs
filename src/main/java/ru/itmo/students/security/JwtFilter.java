@@ -23,6 +23,9 @@ public class JwtFilter implements ContainerRequestFilter {
 
     public static final String ACCESS_COOKIE = "accessToken";
 
+    @jakarta.ws.rs.core.Context
+    jakarta.ws.rs.container.ResourceInfo resource;
+
     @Inject
     JwtUtil jwtUtil;
 
@@ -51,6 +54,13 @@ public class JwtFilter implements ContainerRequestFilter {
         final String role = claims.get("role", String.class);
         if (isu == null || role == null) {
             unauthorized(requestContext);
+            return;
+        }
+
+        var roles = resource.getResourceMethod().getAnnotation(jakarta.annotation.security.RolesAllowed.class);
+        if (roles != null && !java.util.Arrays.asList(roles.value()).contains(role)) {
+            requestContext.abortWith(Response.status(403).type(MediaType.APPLICATION_JSON)
+                    .entity(Map.of("error", "Недостаточно прав")).build());
             return;
         }
 
