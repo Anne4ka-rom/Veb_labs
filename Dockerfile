@@ -20,7 +20,9 @@ RUN cat > /opt/jboss/wildfly/modules/system/layers/base/org/postgresql/main/modu
 </module>
 MODULE
 
-COPY --chown=jboss:jboss --chmod=755 setup-wildfly.sh /usr/local/bin/setup-wildfly.sh
+# Поддерживаем и старые рабочие копии Windows с окончаниями строк CRLF.
+COPY --chown=jboss:jboss --chmod=755 setup-wildfly.sh /tmp/setup-wildfly.sh
+RUN sed -i 's/\r$//' /tmp/setup-wildfly.sh && /bin/sh -n /tmp/setup-wildfly.sh
 
 EXPOSE 8080
-CMD ["/bin/sh", "/usr/local/bin/setup-wildfly.sh"]
+CMD ["/bin/sh", "/tmp/setup-wildfly.sh"]
