@@ -31,9 +31,9 @@ export default function AppShell({ children }) {
     const isAuthPage = pathname === '/login' || pathname === '/register';
 
     return (
-        <div className="w-full max-w-6xl mx-auto px-5 flex-grow relative z-10">
+        <div className="w-full max-w-6xl mx-auto px-3 sm:px-5 flex-grow relative z-10">
             {!isAuthPage && (
-                <header className="py-8 flex items-center justify-between border-b border-blue-200/50 gap-5 relative mb-8">
+                <header className="pt-8 pb-4 sm:pb-8 flex flex-col xl:flex-row flex-wrap items-center justify-between border-b border-blue-200/50 gap-3 relative mb-5 sm:mb-8">
                     <div className="absolute -top-4 left-0 w-full h-8 pointer-events-none flex justify-between items-start z-50 px-2">
                         {[...Array(15)].map((_, i) => (
                             <div key={i} className="relative flex flex-col items-center">
@@ -47,8 +47,8 @@ export default function AppShell({ children }) {
                         ))}
                     </div>
 
-                    <span className="uppercase text-3xl font-bold tracking-wide flex items-center gap-2 relative text-blue-900 drop-shadow-sm z-10">
-                        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="absolute -top-8 -left-6 transform -rotate-12">
+                    <span className="uppercase text-lg sm:text-3xl font-bold tracking-wide flex items-center gap-2 relative text-blue-900 drop-shadow-sm z-10">
+                        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="hidden sm:block absolute -top-8 -left-6 transform -rotate-12">
                             <path d="M12 2L2 22h20L12 2z" fill="#d32f2f"/>
                             <path d="M12 2L2 22h20L12 2z" fill="url(#paint0_linear)"/>
                             <circle cx="12" cy="2" r="3" fill="#fff"/>
@@ -63,10 +63,10 @@ export default function AppShell({ children }) {
                         Университет ИТМО
                     </span>
 
-                    <nav className="flex items-center gap-6 z-10 bg-white/40 px-4 py-2 rounded-full backdrop-blur-sm">
-                        <ul className="flex items-center gap-6 list-none m-0 p-0">
+                    <nav className="flex max-w-full items-center z-10 bg-white/40 px-3 py-2 rounded-xl md:rounded-full backdrop-blur-sm">
+                        <ul className="flex flex-wrap justify-center items-center gap-x-4 gap-y-2 sm:gap-x-6 text-center list-none m-0 p-0">
                             {user && (
-                                <li className="text-base text-blue-900 font-medium">
+                                <li className="w-full md:w-auto text-base text-blue-900 font-medium">
                                     ИСУ: <Link href="/profile" className="font-bold underline hover:text-blue-600">{user.isu}</Link> ({roleLabel})
                                 </li>
                             )}
