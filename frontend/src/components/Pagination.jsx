@@ -3,7 +3,7 @@ export default function Pagination({ page, totalPages, total, onPageChange, disa
     for (let p = Math.max(1, page - 2); p <= Math.min(totalPages, page + 2); p++) pageNumbers.push(p);
 
     return (
-        <nav aria-label="Страницы таблицы" className={`pagination flex items-center justify-center flex-wrap gap-1 sm:gap-2 mt-6 ${total === 0 ? 'invisible' : ''}`}>
+        <nav aria-label="Страницы таблицы" className={`flex items-center justify-center flex-wrap gap-2 mt-6 ${total === 0 ? 'invisible' : ''}`}>
             <button aria-label="Предыдущая страница" disabled={disabled || page === 1} onClick={() => onPageChange(page - 1)} className="min-w-[2.5rem] px-3 py-2 border border-blue-200 bg-white text-blue-900 rounded-md text-base hover:bg-blue-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-sm">←</button>
             {pageNumbers.map(p => (
                 <button
@@ -17,7 +17,7 @@ export default function Pagination({ page, totalPages, total, onPageChange, disa
                 </button>
             ))}
             <button aria-label="Следующая страница" disabled={disabled || page >= totalPages} onClick={() => onPageChange(page + 1)} className="min-w-[2.5rem] px-3 py-2 border border-blue-200 bg-white text-blue-900 rounded-md text-base hover:bg-blue-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-sm">→</button>
-            <span className="w-full text-center sm:w-auto sm:ml-3 text-base text-gray-500 font-medium">Всего: {total}</span>
+            <span className="ml-3 text-base text-gray-500 font-medium">Всего: {total}</span>
         </nav>
     );
 }

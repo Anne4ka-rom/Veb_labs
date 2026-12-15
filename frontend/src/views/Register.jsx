@@ -32,7 +32,7 @@ export default function Register() {
 
     return (
         <div className="min-h-[75vh] flex items-center justify-center pt-10 pb-20">
-            <div className="w-full max-w-md snow-card sm:mt-10 sm:pt-8">
+            <div className="w-full max-w-md snow-card mt-10 pt-8">
                 <h2 className="text-3xl font-bold mb-6 text-blue-900 flex items-center gap-2 justify-center">
                     Регистрация <span className="text-2xl animate-pulse">❄️</span>
                 </h2>
@@ -55,7 +55,7 @@ export default function Register() {
                         <input type="password" value={formData.password} onChange={e => setFormData({ ...formData, password: e.target.value })} required className="w-full px-4 py-2.5 border border-blue-200 rounded-md text-base focus:outline-none focus:ring-2 focus:ring-blue-900 bg-blue-50/30" />
                     </div>
 
-                    <div className="flex flex-col sm:flex-row gap-3 mt-4 text-center">
+                    <div className="flex gap-4 mt-4">
                         <button type="submit" disabled={loading} className="flex-1 bg-blue-900 text-white px-4 py-2.5 rounded-md text-base font-semibold hover:bg-blue-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-md">
                             {loading ? 'Регистрация...' : 'Зарегистрироваться'}
                         </button>

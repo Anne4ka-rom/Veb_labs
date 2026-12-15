@@ -157,7 +157,7 @@ export default function StudentList({ initialData = null }) {
             <div className="flex flex-wrap justify-between items-center mb-5 gap-4">
                 <h2 className="text-3xl font-bold text-blue-900 m-0 drop-shadow-sm">Система управления студентами</h2>
 
-                <div className="student-tools flex flex-wrap items-center gap-2 relative">
+                <div className="flex items-center gap-2 relative">
                     <input
                         type="text"
                         id="name"
@@ -190,14 +190,13 @@ export default function StudentList({ initialData = null }) {
 
                     <button
                         type="button"
-                        aria-expanded={isFilterOpen}
                         onClick={() => setIsFilterOpen(!isFilterOpen)}
                         className="relative z-50 px-4 py-2 border border-blue-200 bg-white text-blue-900 rounded-md text-base hover:bg-blue-50 transition-colors whitespace-nowrap shadow-sm font-semibold"
                     >
                         Фильтры
                     </button>
 
-                    <div className={`filter-panel absolute top-[calc(100%+0.5rem)] right-0 w-72 bg-white border border-blue-100 rounded-lg z-50 p-5 shadow-2xl ${isFilterOpen ? 'block' : 'hidden'}`}>
+                    <div className={`absolute top-[calc(100%+0.5rem)] right-0 w-72 bg-white border border-blue-100 rounded-lg z-50 p-5 shadow-2xl ${isFilterOpen ? 'block' : 'hidden'}`}>
                         <div className="font-bold text-lg mb-3 text-blue-900">Фильтры</div>
                         <div className="flex flex-col gap-3">
                             <div className="flex flex-col gap-1">
@@ -232,7 +231,7 @@ export default function StudentList({ initialData = null }) {
                 {state.loading && !state.data ? (
                     <div className="w-full bg-white p-6 rounded-xl shadow-2xl animate-pulse">
                         <div className="w-full border-collapse text-base">
-                            <div className="hidden lg:flex border-b-2 border-blue-100 bg-blue-50/50 p-4">
+                            <div className="flex border-b-2 border-blue-100 bg-blue-50/50 p-4">
                                 {COLUMNS.map(c => (
                                     <div key={c.key} className="flex-1 text-center font-bold text-blue-900">{c.label}</div>
                                 ))}
@@ -252,29 +251,8 @@ export default function StudentList({ initialData = null }) {
                     </div>
                 ) : state.data ? (
                     <>
-                        <div className="flex items-center gap-2 mb-4 lg:hidden">
-                            <label htmlFor="mobile-sort">Сортировка</label>
-                            <select
-                                id="mobile-sort"
-                                value={sort.key || ''}
-                                onChange={e => { setSort({ key: e.target.value || null, dir: 'asc' }); setPage(1); }}
-                                className="min-w-0 flex-1 bg-white border border-blue-200 rounded-md p-2"
-                            >
-                                <option value="">По умолчанию</option>
-                                {COLUMNS.map(c => <option key={c.key} value={c.key}>{c.label}</option>)}
-                            </select>
-                            <button
-                                type="button"
-                                disabled={!sort.key}
-                                aria-label={sort.dir === 'asc' ? 'По убыванию' : 'По возрастанию'}
-                                onClick={() => toggleSort(sort.key)}
-                                className="bg-white text-blue-900 border border-blue-200 rounded-md size-11 disabled:opacity-40"
-                            >
-                                {sort.dir === 'asc' ? '↑' : '↓'}
-                            </button>
-                        </div>
-                        <div className="records w-full bg-white p-6 rounded-xl shadow-2xl relative">
-                            <div className="w-full lg:pt-4">
+                        <div className="w-full bg-white p-6 rounded-xl shadow-2xl relative">
+                            <div className="overflow-x-auto w-full pt-4">
                                 <table className="w-full border-collapse text-base">
                                     <thead>
                                     <tr>
@@ -295,15 +273,14 @@ export default function StudentList({ initialData = null }) {
                                         <tr><td colSpan={isAdmin ? 6 : 5} className="p-4 text-center text-gray-500">Студенты не найдены</td></tr>
                                     )}
                                     {students.map(s => (
-                                        <tr key={s.isu} onClick={() => router.push('/students/' + s.isu)} className="cursor-pointer lg:hover:bg-blue-50/30 transition-colors border-b border-blue-50 last:border-none">
-                                            {COLUMNS.map(c => (
-                                                <td key={c.key} data-label={c.label}
-                                                    className={`p-4 text-center ${c.key === 'name' ? 'font-medium' : 'text-gray-700'}`}>
-                                                    {s[c.key]}
-                                                </td>
-                                            ))}
+                                        <tr key={s.isu} onClick={() => router.push('/students/' + s.isu)} className="cursor-pointer hover:bg-blue-50/30 transition-colors border-b border-blue-50 last:border-none">
+                                            <td className="p-4 text-center font-medium">{s.name}</td>
+                                            <td className="p-4 text-center text-gray-700">{s.num_group}</td>
+                                            <td className="p-4 text-center text-gray-700">{s.isu}</td>
+                                            <td className="p-4 text-center text-gray-700">{s.apart}</td>
+                                            <td className="p-4 text-center text-gray-700">{s.room}</td>
                                             {isAdmin && (
-                                                <td className="record-actions p-4 text-center">
+                                                <td className="p-4 text-center">
                                                     <button
                                                         onClick={e => { e.stopPropagation(); router.push('/student-form/' + s.isu); }}
                                                         className="px-3 py-1.5 mr-2 border border-blue-200 bg-white text-blue-900 rounded-md text-sm hover:bg-blue-50 transition-colors shadow-sm font-medium"

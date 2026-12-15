@@ -133,7 +133,7 @@ export default function StudentForm({ isu }) {
                         <input id="num_group" value={f.num_group} onChange={change} required maxLength="5" placeholder="A3124" pattern="[A-Z][34][1-4][0-9]{2}" className={inputClass} />
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div className="grid grid-cols-2 gap-5">
                         <div className="flex flex-col gap-1.5">
                             <label className="font-bold text-blue-950">Общежитие:</label>
                             <input type="number" id="apart" value={f.apart} onChange={change} min="1" max="8" required className={inputClass} />
@@ -160,7 +160,7 @@ export default function StudentForm({ isu }) {
                     </div>
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-4 mt-8 pt-6 border-t border-blue-50">
+                <div className="flex gap-4 mt-8 pt-6 border-t border-blue-50">
                     <button type="submit" disabled={loading} className="bg-blue-900 text-white px-6 py-2.5 rounded-md text-base font-semibold hover:bg-blue-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-md">
                         {loading ? 'Сохранение...' : 'Сохранить'}
                     </button>

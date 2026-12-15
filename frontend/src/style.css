@@ -13,6 +13,7 @@
         @apply font-serif text-gray-900 antialiased;
         background-color: #f0f8ff;
         position: relative;
+        overflow-x: hidden;
         min-height: 100vh;
         display: flex;
         flex-direction: column;
@@ -50,76 +51,4 @@
 }
 .animate-slide-in {
     animation: slide-in 0.3s ease-out forwards;
-}
-@layer base {
-    h2, .snow-card, td { overflow-wrap: anywhere; }
-    input, select, textarea { min-width: 0; max-width: 100%; }
-}
-
-@media (width < 64rem) {
-    .records {
-        background: transparent;
-        padding: 0;
-        box-shadow: none;
-    }
-    .records table, .records tbody, .records tr { display: block; }
-    .records thead { display: none; }
-    .records tr {
-        @apply rounded-xl border border-blue-100 bg-white px-4 py-3 shadow-sm;
-    }
-    .records tr + tr { margin-top: .75rem; }
-    .records td {
-        display: block;
-        padding: .375rem 0;
-    }
-    .records td[data-label] {
-        display: grid;
-        grid-template-columns: 40% minmax(0, 1fr);
-        gap: .5rem;
-        text-align: right;
-    }
-    .records td[data-label]::before {
-        content: attr(data-label);
-        @apply text-left font-semibold text-blue-900;
-    }
-    .records .record-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: .5rem;
-        @apply mt-2 border-t border-blue-100 pt-3;
-    }
-    .record-actions button { flex: auto; margin: 0; min-height: 44px; }
-}
-
-@media (width < 48rem) {
-    html { font-size: 16px; }
-    .student-tools {
-        display: grid;
-        width: 100%;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .student-tools > :is(input, button[aria-expanded], .filter-panel) {
-        grid-column: 1 / -1;
-        width: 100%;
-        max-width: none;
-    }
-    .student-tools > button { padding-inline: .25rem; white-space: normal; }
-    .filter-panel { position: static; }
-}
-
-@media (width < 40rem) {
-    h2.text-3xl { font-size: 1.5rem; }
-    .snow-card { margin-top: 1rem; padding-top: .5rem; }
-    .snow-card .items-baseline { flex-direction: column; gap: .25rem; }
-    .snow-card .items-baseline span { min-width: 0; max-width: 100%; }
-    .pagination button {
-        min-width: 0;
-        width: clamp(2rem, 11vw, 2.75rem);
-        min-height: 44px;
-        padding-inline: 0;
-    }
-}
-
-@media (64rem <= width < 80rem) {
-    .records :is(td, th) { padding-inline: .5rem; }
 }

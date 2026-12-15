@@ -43,7 +43,7 @@ export default function Journal({ initialData }) {
         <div className="w-full">
             <h2 className="text-3xl font-bold text-blue-900 mb-2 drop-shadow-sm">Журнал действий</h2>
 
-            <div className="records w-full bg-white p-6 rounded-xl shadow-2xl mt-8">
+            <div className="w-full bg-white p-6 rounded-xl shadow-2xl mt-8">
                 {loading ? (
                     <div className="text-center text-blue-900 font-medium py-10">Загрузка...</div>
                 ) : !data || data.content?.length === 0 ? (
@@ -60,13 +60,13 @@ export default function Journal({ initialData }) {
                         </thead>
                         <tbody>
                         {data.content.map(row => (
-                            <tr key={row.id} className="border-b border-blue-50 last:border-none lg:hover:bg-blue-50/30 transition-colors">
-                                <td data-label="Время" className="p-4 text-center">{new Date(row.ts).toLocaleString('ru-RU')}</td>
-                                <td data-label="Действие" className="p-4 text-center font-semibold text-blue-900">
+                            <tr key={row.id} className="border-b border-blue-50 last:border-none hover:bg-blue-50/30 transition-colors">
+                                <td className="p-4 text-center">{new Date(row.ts).toLocaleString('ru-RU')}</td>
+                                <td className="p-4 text-center font-semibold text-blue-900">
                                     {row.label}
                                 </td>
-                                <td data-label="Студент" className="p-4 text-center">{row.studentName} ({row.studentIsu})</td>
-                                <td data-label="Кто изменил" className="p-4 text-center">{row.actorIsu}</td>
+                                <td className="p-4 text-center">{row.studentName} ({row.studentIsu})</td>
+                                <td className="p-4 text-center">{row.actorIsu}</td>
                             </tr>
                         ))}
                         </tbody>

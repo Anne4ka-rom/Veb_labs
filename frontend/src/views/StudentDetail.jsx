@@ -83,7 +83,7 @@ export default function StudentDetail({ isu, initialStudent = null }) {
                 </div>
 
                 {/* Кнопки меньше и в ряд (не на всю ширину) */}
-                <div className="mt-8 flex flex-col sm:flex-row flex-wrap gap-4 border-t border-blue-50 pt-6">
+                <div className="mt-8 flex flex-wrap gap-4 border-t border-blue-50 pt-6">
                     <button
                         className="bg-blue-900 text-white px-6 py-2 rounded-md text-base font-semibold hover:bg-blue-800 transition-colors shadow-md"
                         onClick={() => router.push('/student-form/' + student.isu)}
